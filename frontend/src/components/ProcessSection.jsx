@@ -65,7 +65,7 @@ const ProcessSection = () => {
   return (
     <div className="relative section-x section-pt mb-4">
       <div className="text-center md:text-left" data-aos="fade-up">
-        <span className="font-mono-code text-primary text-sm tracking-[3px] uppercase">Our Process</span>
+        <span className="font-mono-code text-primary text-sm tracking-[3px] uppercase">// Our Process</span>
         <h2 className="text-text text-3xl md:text-5xl font-bold mt-3 mb-16 max-w-2xl mx-auto md:mx-0">
           How a project moves through ShiftCode
         </h2>

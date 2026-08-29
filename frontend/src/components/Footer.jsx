@@ -98,7 +98,7 @@ const Footer = () => {
           {/* Left */}
           <div data-aos="fade-up" className="lg:w-1/2">
             <span className="font-mono-code text-primary text-sm tracking-[3px] uppercase">
-              Get in touch
+              // Get in touch
             </span>
 
             <h3 className="text-text text-4xl md:text-6xl font-bold max-w-lg mt-4 leading-[1.1]">

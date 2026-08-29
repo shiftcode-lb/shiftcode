@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import '../assets/css/LoadingScreen.css';
-import { assets } from '../assets/assets';
 
 const STATUS_LINES = [
   'shiftcode.init()',
@@ -21,9 +20,10 @@ const LoadingScreen = ({ onFinish, minDuration = 1600 }) => {
 
     const closeTimer = setTimeout(() => {
       setClosing(true);
+
       setTimeout(() => {
         setVisible(false);
-        onFinish && onFinish();
+        onFinish?.();
       }, 600);
     }, minDuration);
 
@@ -36,14 +36,31 @@ const LoadingScreen = ({ onFinish, minDuration = 1600 }) => {
   if (!visible) return null;
 
   return (
-    <div className={`loading-screen ${closing ? 'is-hidden' : ''}`} role="status" aria-live="polite">
+    <div
+      className={`loading-screen ${closing ? 'is-hidden' : ''}`}
+      role="status"
+      aria-live="polite"
+    >
       <div className="loading-logo-wrap">
-        <img src={assets.logo} alt="ShiftCode" className="loading-logo logo-green" />
+        <img
+          src="/images/shiftcode-test.png"
+          alt="ShiftCode"
+          className="loading-logo logo-green"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          width="220"
+          height="70"
+        />
       </div>
+
       <div className="loading-bar-track">
         <div className="loading-bar-fill" />
       </div>
-      <div className="loading-sub">{STATUS_LINES[statusIndex]}</div>
+
+      <div className="loading-sub">
+        {STATUS_LINES[statusIndex]}
+      </div>
     </div>
   );
 };

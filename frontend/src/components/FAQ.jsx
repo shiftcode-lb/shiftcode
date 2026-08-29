@@ -37,7 +37,7 @@ const FAQ = () => {
       <div className="w-full bg-light rounded-3xl px-6 py-12 md:px-16 md:py-16" data-aos="fade-up">
         <div className="flex flex-col md:flex-row gap-10 md:gap-16">
           <div className="md:w-1/3 shrink-0">
-            <span className="font-mono-code text-primaryDark text-sm tracking-[3px] uppercase">FAQ</span>
+            <span className="font-mono-code text-primaryDark text-sm tracking-[3px] uppercase">// FAQ</span>
             <h2 className="text-background text-4xl md:text-5xl font-bold mt-3 leading-tight">
               Frequently asked questions
             </h2>

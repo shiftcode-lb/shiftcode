@@ -1,6 +1,5 @@
 import {React, useEffect} from 'react'
-import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ChevronRight } from 'lucide-react';
 
 import AOS from 'aos';
 import 'aos/dist/aos.css';
