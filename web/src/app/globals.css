@@ -1,0 +1,1043 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   ShiftCode "Diff" design system — tokens
+   Source of truth: docs/redesign/DESIGN_SYSTEM.md
+   ────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand (exact, approved) */
+  --navy: #0b1b33;
+  --green: #22c55e;
+  --coral: #f37e7e;
+  --white: #ffffff;
+  --offwhite: #f5f7fa;
+
+  /* Derived support tones (contrast / surfaces only) */
+  --navy-800: #132744;
+  --navy-700: #1c3152;
+  --navy-600: #243a5e;
+  --navy-300: #9aa8bf;
+  --navy-500: #556275;
+  --offwhite-200: #e3e8ef;
+  --green-text: #15803d;
+  --coral-text: #b93f3f;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --dur-3: 480ms;
+  --dur-4: 900ms;
+
+  /* Layout */
+  --page-x: clamp(20px, 5vw, 96px);
+  --header-h: 72px;
+  --rail-w: 0px; /* vertical navigation rail: none on mobile */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --rail-w: 64px;
+    --page-x: clamp(24px, 4.5vw, 96px);
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --rail-w: 76px;
+  }
+}
+
+/* Content sits beside the fixed rail; the rail never overlaps it. */
+body {
+  padding-left: var(--rail-w);
+}
+
+/* Theme surfaces. Components read the semantic variables, never raw brand
+   colours, so a section can switch theme by changing one attribute. */
+:root,
+[data-theme="ink"] {
+  --bg: var(--navy);
+  --bg-raised: var(--navy-800);
+  --bg-hover: var(--navy-700);
+  --fg: var(--white);
+  --fg-muted: var(--navy-300);
+  --rule: var(--navy-600);
+  --accent: var(--green); /* text/icons in accent colour */
+  --accent-fill: var(--green); /* backgrounds in accent colour */
+  --on-accent: var(--navy);
+  --micro: var(--coral);
+  --focus: var(--green);
+}
+
+[data-theme="paper"],
+[data-theme="academy"],
+[data-theme="white"] {
+  --bg: var(--offwhite);
+  --bg-raised: var(--white);
+  --bg-hover: var(--offwhite-200);
+  --fg: var(--navy);
+  --fg-muted: var(--navy-500);
+  --rule: var(--offwhite-200);
+  --accent: var(--green-text);
+  --accent-fill: var(--green);
+  --on-accent: var(--navy);
+  --micro: var(--coral-text);
+  --focus: var(--navy);
+}
+
+/* Pure white sections (approved palette white) alternate with navy on the homepage. */
+[data-theme="white"] {
+  --bg: var(--white);
+  --bg-raised: var(--offwhite);
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-navy-600: var(--navy-600);
+  --color-navy-300: var(--navy-300);
+  --color-green: var(--green);
+  --color-coral: var(--coral);
+  --color-offwhite: var(--offwhite);
+
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-hover: var(--bg-hover);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-micro: var(--micro);
+
+  --font-sans: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+
+html {
+  background: var(--navy);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme] {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+::selection {
+  background: var(--green);
+  color: var(--navy);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Anchor targets clear the fixed header */
+:target,
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+/* ── Type scale ───────────────────────────────────────────────── */
+
+@utility text-display-xl {
+  font-size: clamp(3rem, 8.4vw, 8.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+@utility text-display-l {
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+@utility text-h1 {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+@utility text-h2 {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+@utility text-h3 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+@utility text-lead {
+  font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  line-height: 1.5;
+}
+@utility text-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Layout helpers ───────────────────────────────────────────── */
+
+@utility page-x {
+  padding-inline: var(--page-x);
+}
+@utility container-site {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--page-x);
+}
+@utility section-y {
+  padding-block: clamp(80px, 11vw, 176px);
+}
+
+/* ── Cinematic hero ───────────────────────────────────────────── */
+
+/* Keep the image's focal point (core) pinned to the same spot as the live canvas. */
+.hero-bg-pos {
+  object-position: 71% 50%;
+}
+
+/* Readability: deep navy from the left; the right stays detailed. */
+.hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(11, 27, 51, 0.55) 0%, rgba(11, 27, 51, 0) 16%),
+    linear-gradient(
+      90deg,
+      rgba(11, 27, 51, 0.96) 0%,
+      rgba(11, 27, 51, 0.9) 26%,
+      rgba(11, 27, 51, 0.62) 42%,
+      rgba(11, 27, 51, 0.18) 58%,
+      rgba(11, 27, 51, 0) 72%
+    );
+}
+
+/* Localised blur behind the text column only (the text itself sits above it). */
+.hero-blur {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  /* Element spans the left 47% of the hero: solid to ~38%, fading out by 47%. */
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
+}
+
+@media (max-width: 767px) {
+  .hero-bg-pos {
+    object-position: 74% 24%;
+  }
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 27, 51, 0.15) 0%,
+      rgba(11, 27, 51, 0.3) 26%,
+      rgba(11, 27, 51, 0.82) 44%,
+      rgba(11, 27, 51, 0.95) 60%,
+      #0b1b33 100%
+    );
+  }
+  .hero-blur {
+    -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 52%);
+    mask-image: linear-gradient(180deg, transparent 30%, #000 52%);
+  }
+}
+
+/* Hero headline: large, but sized to stay in the left column clear of the core. */
+.hero-display {
+  font-size: clamp(2.1rem, 4.7vw, 4.75rem);
+  line-height: 0.98;
+}
+/* From tablet up each headline line stays whole (no orphaned "and" on wide screens). */
+@media (min-width: 768px) {
+  .hero-display .diff-added > span:last-child {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .hero-display {
+    font-size: min(9vw, 3.25rem);
+  }
+}
+
+/* Scroll cue */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue-dot {
+    animation: scroll-cue 2.4s var(--ease-in-out) infinite;
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(36px);
+    opacity: 0;
+  }
+}
+
+/* Guard against any accidental horizontal overflow (e.g. full-bleed layers). */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ── Reveal (runs once; content readable without JS) ─────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out);
+  }
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Diff headline ────────────────────────────────────────────── */
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 1.1em 1fr;
+  column-gap: 0.25em;
+}
+/* In the display headline the gutter column is sized to the small "+" mark,
+   not to the huge display font. */
+.text-display-xl .diff-line {
+  grid-template-columns: 0.42em 1fr;
+  column-gap: 0.14em;
+}
+.diff-gutter {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  user-select: none;
+}
+.diff-removed .diff-text {
+  position: relative;
+  color: var(--fg-muted);
+}
+.diff-removed .diff-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: 0.06em;
+  min-height: 2px;
+  background: var(--coral);
+  transform-origin: left center;
+}
+
+/* All text is visible from the first frame (it's the LCP element). Only the
+   decorative parts animate: the coral strike-throughs draw across, then the
+   green "+" marks land. If animation never runs, the final state is shown. */
+@media (prefers-reduced-motion: no-preference) {
+  .diff-animate .diff-removed .diff-text::after {
+    animation: diff-strike var(--dur-3) var(--ease-in-out) both;
+    animation-delay: calc(var(--i) * 220ms + 250ms);
+  }
+  .diff-animate .diff-added .diff-gutter {
+    animation: diff-mark var(--dur-2) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 140ms + 1050ms);
+  }
+}
+
+@keyframes diff-strike {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes diff-mark {
+  from {
+    opacity: 0;
+    transform: translateX(-0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────── */
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-2) var(--ease-out);
+}
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ══ Motion layer ═══════════════════════════════════════════════════
+   Effects are driven by --p (0 → 1), written by <ScrollEngine/>.
+   Fallbacks: without JS every effect sits at its finished state; under
+   prefers-reduced-motion the engine writes final values and the rules at
+   the end of this block neutralise transforms.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Scroll-lit words (section headings) ─────────────────────── */
+.js .sw[data-scroll] {
+  --p: 0;
+}
+.sw-w {
+  /* Floor 0.5 keeps even unlit words at ≥3:1 (AA for large text) on navy, paper and white. */
+  opacity: clamp(0.5, calc(var(--p, 1) * (var(--n) + 2) - var(--i)), 1);
+  transition: opacity 180ms linear;
+}
+
+/* ── Hero: eases back as you scroll past it ──────────────────── */
+.hero-exit-content {
+  transform: translate3d(0, calc(var(--p, 0) * -72px), 0);
+  opacity: calc(1 - var(--p, 0) * 1.1);
+}
+.hero-exit-media {
+  transform: scale(calc(1 + var(--p, 0) * 0.08));
+  transform-origin: 70% 50%;
+}
+
+/* ── Giant outlined word, drifting sideways ──────────────────── */
+.outline-word {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: clamp(6rem, 21vw, 21rem);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 8%, transparent);
+  transform: translate3d(calc((0.5 - var(--p, 0.5)) * 32%), 0, 0);
+  will-change: transform;
+}
+
+/* ── Featured work: frames settle from a tilt as they arrive ─── */
+.frame-tilt {
+  transform: perspective(1400px) rotateX(calc(max(0, 0.42 - var(--p, 0.5)) * 26deg))
+    scale(calc(1 - max(0, 0.42 - var(--p, 0.5)) * 0.14));
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.float-chip {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--green) 35%, transparent);
+  background: color-mix(in srgb, var(--navy) 82%, transparent);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  white-space: nowrap;
+  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--d, 60px)), 0);
+  will-change: transform;
+}
+.float-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--green);
+}
+@media (min-width: 1024px) {
+  .float-chip {
+    display: inline-flex;
+  }
+}
+
+/* ── Step lists: a progress line draws and steps light in order ─ */
+.js .steps[data-scroll] {
+  --p: 0;
+}
+.steps::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(var(--p, 1));
+  transform-origin: left center;
+}
+/* Grids that only line up as one row on large screens draw the line there only. */
+@media (max-width: 1023px) {
+  .steps--lg::before {
+    display: none;
+  }
+}
+/* Steps rise into place in order as the line draws. Text is never faded,
+   so small body copy keeps full contrast at every point of the scroll. */
+.step {
+  transform: translate3d(0, calc((1 - clamp(0, var(--p, 1) * 5 - var(--i), 1)) * 14px), 0);
+}
+
+/* ── How we work: pinned process with dial + sliding cards ───── */
+.how-pin {
+  padding-block: clamp(80px, 11vw, 176px);
+}
+.how-track {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 768px) {
+  .how-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.how-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  transition: border-color var(--dur-3) var(--ease-out);
+}
+.how-art {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--navy-800);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--navy-300) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--navy-300) 7%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.how-art svg {
+  transition: filter var(--dur-3) var(--ease-out);
+}
+.a-strong { stroke: var(--green); }
+.a-soft { stroke: color-mix(in srgb, var(--green) 55%, transparent); }
+.a-faint { stroke: color-mix(in srgb, var(--navy-300) 35%, transparent); }
+.a-dash { stroke: color-mix(in srgb, var(--green) 45%, transparent); stroke-dasharray: 3 5; }
+.a-fill { fill: var(--green); stroke: none; }
+.a-fill-soft { fill: color-mix(in srgb, var(--green) 25%, transparent); stroke: none; }
+.how-num {
+  position: absolute;
+  left: 20px;
+  bottom: 10px;
+  font-size: clamp(3rem, 4.6vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--navy-300);
+  transition: color var(--dur-3) var(--ease-out);
+}
+.how-checks {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  list-style: none;
+  padding: 10px 12px;
+  border: 1px solid var(--navy-600);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--navy) 88%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy-300);
+}
+.how-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.9;
+}
+.how-checks li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--navy-600);
+  transition: background-color var(--dur-3);
+}
+.how-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out);
+}
+.how-dial {
+  display: none;
+  position: relative;
+  width: 240px;
+  height: 240px;
+}
+.how-tick { stroke: color-mix(in srgb, var(--navy-300) 40%, transparent); stroke-width: 1; }
+.how-tick--long { stroke: var(--navy-300); }
+.how-ring { fill: none; stroke: var(--rule); stroke-width: 1; }
+.how-arc {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dashoffset: calc(var(--c) * (1 - var(--p, 0)));
+}
+.how-dot-rot {
+  transform-box: view-box;
+  transform-origin: 120px 120px;
+  transform: rotate(calc(var(--p, 0) * 360deg));
+}
+.how-dot { fill: var(--green); }
+.how-coral { fill: var(--coral); }
+.how-dial-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.how-dial-num {
+  font-size: 4.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Pinned, scroll-driven version: large screens with motion allowed. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .how {
+    height: calc(100vh + var(--n) * 60vh);
+  }
+  .how-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: var(--header-h) 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .how-pin > .container-site {
+    height: auto;
+  }
+  .how-viewport {
+    overflow: hidden;
+    padding-block: 4px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 24px), transparent);
+  }
+  .how-track {
+    display: flex;
+    width: max-content;
+    padding-left: 36px;
+    transform: translate3d(calc(var(--p, 0) * var(--shift, 0px) * -1), 0, 0);
+    will-change: transform;
+  }
+  .how-card {
+    width: min(400px, 27vw);
+    flex-shrink: 0;
+  }
+  .how-dial {
+    display: block;
+  }
+  /* Only the active step is lit; the others recede (text keeps full contrast). */
+  .how-card.is-active {
+    border-color: color-mix(in srgb, var(--green) 70%, transparent);
+  }
+  .how-card:not(.is-active) .how-art svg {
+    filter: brightness(0.45) saturate(0.6);
+  }
+  .how-card.is-active .how-num {
+    color: var(--green);
+  }
+  .how-card.is-active .how-checks {
+    color: var(--white);
+  }
+  .how-card.is-active .how-checks li::before {
+    background: var(--green);
+  }
+  .how-card.is-active .how-bar {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Academy (homepage): a learning path that draws itself ───── */
+.academy-bridge {
+  background-color: var(--offwhite);
+  background-image:
+    radial-gradient(60% 55% at 85% 20%, color-mix(in srgb, var(--green) 9%, transparent), transparent 70%),
+    radial-gradient(color-mix(in srgb, var(--navy) 13%, transparent) 1px, transparent 1.4px);
+  background-size:
+    100% 100%,
+    22px 22px;
+}
+/* Notebook margin: one faint coral rule (a micro accent). */
+.academy-margin {
+  position: absolute;
+  inset-block: 0;
+  left: max(8px, calc(var(--page-x) - 22px));
+  width: 1px;
+  background: color-mix(in srgb, var(--coral) 45%, transparent);
+}
+.academy-underline {
+  position: absolute;
+  left: -2%;
+  bottom: -0.16em;
+  width: 104%;
+  height: 0.32em;
+  overflow: visible;
+}
+.academy-underline path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, var(--p, 1) * 1.6 - 0.35, 1));
+}
+.js .academy-title[data-scroll] {
+  --p: 0;
+}
+.academy-path {
+  position: relative;
+  container-type: inline-size; /* cards size themselves to the drawing */
+}
+.ac-route-base {
+  fill: none;
+  stroke: color-mix(in srgb, var(--navy) 16%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+.ac-route {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 1));
+}
+.ac-start { fill: var(--coral); }
+.ac-learner-core { fill: var(--green); }
+.ac-learner-halo {
+  fill: color-mix(in srgb, var(--green) 22%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-learner-halo {
+    animation: ac-pulse 2.2s var(--ease-in-out) infinite;
+  }
+}
+@keyframes ac-pulse {
+  0%, 100% { transform: scale(0.7); opacity: 0.9; }
+  50% { transform: scale(1.35); opacity: 0.35; }
+}
+
+/* Pins on the route light up as the line reaches them. */
+.ac-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ac-pin {
+  --k: clamp(0, (var(--p, 1) - var(--at)) * 12, 1);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  border: 2px solid var(--green);
+  background: var(--white);
+  transform: scale(calc(0.55 + var(--k) * 0.45));
+  box-shadow: 0 0 0 calc(var(--k) * 7px) color-mix(in srgb, var(--green) 18%, transparent);
+}
+.ac-pin-num {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--coral-text);
+  opacity: var(--k);
+}
+
+/* The tracks: a row under the drawing (a list on phones), lit in step with the route. */
+.academy-stops {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+@media (min-width: 640px) {
+  .academy-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .academy-stops {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.ac-stop {
+  --k: clamp(0, (var(--p, 1) - var(--at)) * 12, 1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--green) calc(var(--k) * 65%), var(--offwhite-200));
+  background: var(--white);
+  transform: translate3d(0, calc((1 - var(--k)) * 8px), 0);
+  box-shadow: 0 12px 30px -22px color-mix(in srgb, var(--navy) calc(var(--k) * 60%), transparent);
+}
+.ac-stop::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--green);
+  transform: scaleX(var(--k));
+  transform-origin: left center;
+}
+.ac-card-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--coral-text);
+}
+.ac-card-title {
+  font-weight: 600;
+  color: var(--navy);
+}
+.ac-card-text {
+  font-size: 0.875rem;
+  color: var(--navy-500);
+}
+
+/* ── Footer wordmark: rises into place, spotlight follows the pointer ── */
+.footer-wordmark {
+  color: var(--fg);
+  padding-top: clamp(16px, 3vw, 40px);
+  overflow: hidden;
+}
+.js .footer-wordmark[data-scroll] {
+  --p: 0;
+}
+.footer-wordmark svg {
+  display: block;
+  overflow: hidden;
+  transform: translate3d(0, calc((1 - var(--p, 1)) * 45%), 0);
+  opacity: calc(0.25 + var(--p, 1) * 0.75);
+}
+.footer-wordmark text {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 200px;
+}
+.fw-spot {
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.footer-wordmark.is-lit .fw-spot {
+  opacity: 1;
+}
+
+/* ── Marquee band ─────────────────────────────────────────────── */
+.marquee-word {
+  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.marquee-word--outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 30%, transparent);
+}
+
+/* ── Custom cursor (desktop, fine pointer only) ──────────────── */
+.cursor-layer {
+  display: none;
+}
+.has-cursor .cursor-layer {
+  display: block;
+}
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.cursor-on .cursor-ring,
+.cursor-on .cursor-dot {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 999px;
+  background: var(--green);
+}
+.cursor-ring {
+  width: 0;
+  height: 0;
+  display: grid;
+  place-items: center;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--white) 45%, transparent);
+  transition:
+    transform var(--dur-3) var(--ease-out),
+    background-color var(--dur-2),
+    border-color var(--dur-2);
+}
+.cursor-ring[data-surface="light"]::before {
+  border-color: color-mix(in srgb, var(--navy) 45%, transparent);
+}
+.cursor-dot[data-surface="light"] {
+  background: var(--green-text);
+}
+.cursor-ring[data-state="hover"]::before {
+  transform: scale(1.55);
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.cursor-ring[data-state="label"]::before {
+  transform: scale(2.6);
+  border-color: transparent;
+  background: var(--green);
+}
+/* The dot steps aside while a label is shown so the label stays legible. */
+.cursor-ring[data-state="label"] ~ .cursor-dot {
+  opacity: 0;
+}
+.cursor-ring.is-down::before {
+  transform: scale(0.8);
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0;
+  white-space: nowrap;
+  transition:
+    opacity var(--dur-2),
+    transform var(--dur-3) var(--ease-out);
+}
+.cursor-ring[data-state="label"] .cursor-label {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Magnetic elements ease back when released */
+[data-magnetic] {
+  transition:
+    transform var(--dur-3) var(--ease-out),
+    background-color var(--dur-1),
+    color var(--dur-1),
+    border-color var(--dur-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .hero-exit-content,
+  .hero-exit-media,
+  .outline-word,
+  .frame-tilt,
+  .float-chip,
+  .footer-wordmark svg,
+  .step {
+    transform: none !important;
+  }
+  .hero-exit-content,
+  .sw-w {
+    opacity: 1 !important;
+  }
+}
