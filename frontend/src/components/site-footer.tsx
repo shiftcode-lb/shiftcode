@@ -76,7 +76,6 @@ export function SiteFooter() {
       </div>
       <div className="container-site relative z-10 flex flex-col gap-2 border-t border-rule py-6 pb-14 text-sm md:pb-[clamp(24px,6vw,80px)] text-fg-muted sm:flex-row sm:justify-between">
         <p>© ShiftCode. All rights reserved.</p>
-        <p className="font-mono text-xs">v2 — built with care, secured by default.</p>
       </div>
     </footer>
   );
