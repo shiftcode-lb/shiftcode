@@ -398,18 +398,23 @@ export function EcosystemField({ className = "" }: { className?: string }) {
       const right = (k: number) => 3.95 * k + 0.98;
       const left = (k: number) => 2.5 * k + 0.98;
       if (small) {
-        kx = 0.86;
-        R = (w - 16) / (right(kx) + left(kx));
-        cx = 8 + left(kx) * R;
-        cy = 58 + 2.8 * R;
+        // Fits between the header and where the hero copy starts (header + 70vw).
+        const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72;
+        const room = w * 0.7 - 14; // vertical space; the ecosystem spans about 5.75R
+        kx = 1.12;
+        R = Math.min((w - 12) / (right(kx) + left(kx) + 0.3), room / 5.75);
+        cx = w / 2 + ((left(kx) + 0.3 - right(kx)) / 2) * R;
+        cy = header + 4 + 2.75 * R;
         textLimit = 0;
       } else {
+        // Spread wide, as in the reference: the disciplines span the whole space
+        // beside the copy, rather than bunching up around the core.
         const textRight = measureText();
-        const avail = host.width - textRight - 30;
+        const avail = host.width - textRight - 22;
         R = clamp(h * 0.135, 34, 132);
-        kx = clamp((avail / R - 1.96) / 6.45, 0.7, 1);
+        kx = clamp((avail / R - 1.96) / 6.45, 1.08, 1.3);
         R = Math.min(R, avail / (right(kx) + left(kx)));
-        cx = textRight + 14 + left(kx) * R - offX;
+        cx = textRight + 10 + left(kx) * R - offX;
         cy = h * 0.5;
         textLimit = textRight - offX + 10;
       }
