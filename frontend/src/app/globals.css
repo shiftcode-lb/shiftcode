@@ -241,27 +241,17 @@ body {
   }
 }
 
-/* Readability: deep navy from the left; the right stays detailed. */
+/* Readability: a light navy wash from the left (the ecosystem never sits on the copy). */
 .hero-scrim {
   background:
     linear-gradient(180deg, rgba(11, 27, 51, 0.55) 0%, rgba(11, 27, 51, 0) 16%),
-    linear-gradient(
-      90deg,
-      rgba(11, 27, 51, 0.96) 0%,
-      rgba(11, 27, 51, 0.9) 26%,
-      rgba(11, 27, 51, 0.62) 42%,
-      rgba(11, 27, 51, 0.18) 58%,
-      rgba(11, 27, 51, 0) 72%
-    );
+    linear-gradient(90deg, rgba(11, 27, 51, 0.7) 0%, rgba(11, 27, 51, 0.35) 20%, rgba(11, 27, 51, 0) 36%);
 }
 
 /* Localised blur behind the text column only (the text itself sits above it). */
 .hero-blur {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  /* Element spans the left 47% of the hero: solid to ~38%, fading out by 47%. */
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
 }
 
 @media (max-width: 767px) {

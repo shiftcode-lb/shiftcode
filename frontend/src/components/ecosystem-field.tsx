@@ -235,10 +235,12 @@ export function EcosystemField({ className = "" }: { className?: string }) {
     const menuEl = document.getElementById("site-menu") as (HTMLElement & { inert: boolean }) | null;
 
     // ── Layout and sprites (rebuilt on resize) ──────────────────────────────
-    let w = 0, h = 0, dpr = 1, offX = 0;
+    let w = 0, h = 0, dpr = 1;
     let lite = false; // set when the device cannot keep up
     let slowFrames = 0;
-    let cx = 0, cy = 0, R = 60, fs = 13, kx = 1, textLimit = 0;
+    let cx = 0, cy = 0, R = 60, fs = 13, DX = 60, DY = 60, IS = 1; // IS: icon scale
+    // Hero copy as line boxes (canvas coordinates), so nothing is ever drawn over the text.
+    let textRects: { l: number; t: number; r: number; b: number }[] = [];
     let glow: HTMLCanvasElement, soft: HTMLCanvasElement, ballS: HTMLCanvasElement;
     const art: Partial<Record<Kind, { img: HTMLCanvasElement; ox: number; oy: number }>> = {};
 
@@ -369,54 +371,102 @@ export function EcosystemField({ className = "" }: { className?: string }) {
     };
 
     const measureText = () => {
-      // Where the hero copy ends (its actual text, not its box), in hero coordinates.
-      const host = (canvas.parentElement ?? canvas).getBoundingClientRect();
+      const box = canvas.getBoundingClientRect();
       const content = document.querySelector(".hero-exit-content");
-      if (!content) return host.width * 0.5;
+      const out: typeof textRects = [];
+      if (!content) return out;
       const range = document.createRange();
-      range.selectNodeContents(content);
-      let right = 0;
-      for (const r of Array.from(range.getClientRects())) if (r.width > 0) right = Math.max(right, r.right);
-      return (right || host.left + host.width * 0.5) - host.left;
+      const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent?.trim()) continue;
+        range.selectNodeContents(n);
+        for (const r of Array.from(range.getClientRects())) {
+          if (r.width > 0) out.push({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top });
+        }
+      }
+      for (const el of Array.from(content.querySelectorAll("a, button"))) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) out.push({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top });
+      }
+      return out;
     };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const host = (canvas.parentElement ?? canvas).getBoundingClientRect();
       small = window.matchMedia("(max-width: 767px)").matches;
       dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       w = rect.width;
       h = rect.height;
-      offX = rect.left - host.left;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       // The ecosystem spans -3.3R … +4.7R horizontally and about ±2.8R vertically.
-      // Sized by height; compressed horizontally (kx) to fit beside the copy.
-      // Real horizontal extent, in core radii, for a given compression kx:
-      // right edge = Software Engineering (3.95 kx + its lit disc), left edge = Automation and its trails.
       const right = (k: number) => 3.95 * k + 0.98;
       const left = (k: number) => 2.5 * k + 0.98;
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72;
+      textRects = [];
       if (small) {
         // Fits between the header and where the hero copy starts (header + 70vw).
-        const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72;
         const room = w * 0.7 - 14; // vertical space; the ecosystem spans about 5.75R
-        kx = 1.12;
+        const kx = 1.12;
         R = Math.min((w - 12) / (right(kx) + left(kx) + 0.3), room / 5.75);
         cx = w / 2 + ((left(kx) + 0.3 - right(kx)) / 2) * R;
         cy = header + 4 + 2.75 * R;
-        textLimit = 0;
+        DX = R * kx;
+        DY = R;
+        IS = 1;
       } else {
-        // Spread wide, as in the reference: the disciplines span the whole space
-        // beside the copy, rather than bunching up around the core.
-        const textRight = measureText();
-        const avail = host.width - textRight - 22;
-        R = clamp(h * 0.135, 34, 132);
-        kx = clamp((avail / R - 1.96) / 6.45, 1.08, 1.3);
-        R = Math.min(R, avail / (right(kx) + left(kx)));
-        cx = textRight + 10 + left(kx) * R - offX;
-        cy = h * 0.5;
-        textLimit = textRight - offX + 10;
+        IS = 1.18; // larger icons, to balance the long links
+        // Desktop: spread as wide and as tall as the hero allows. The core sits beside
+        // the copy; the disciplines reach out into all the free space (including the
+        // gaps beside the shorter lines of copy), never over the text itself.
+        textRects = measureText();
+        fs = Math.round(clamp(h * 0.0155, 11, 15));
+        R = clamp(Math.min(Math.min(h, window.innerHeight) * 0.095, w * 0.055), 34, 104);
+        // Lay out against the visible screen, in case the hero is taller than it.
+        const vh = Math.min(h, window.innerHeight);
+        const top = header + 18, bottom = vh - 44, edge = w - 22;
+        cy = (top - 18 + vh) / 2;
+        const pad = 16;
+        const hits = (l: number, t: number, r: number, b: number) =>
+          l < 8 || textRects.some((q) => l < q.r + pad && r > q.l - pad && t < q.b + pad && b > q.t - pad);
+        // Vertical reach: AI (top) and Cybersecurity with its label (bottom) stay inside.
+        const dy = Math.min((cy - top - 0.78 * R * IS) / 2.0, (bottom - cy - 1.1 * R * IS - fs - 22) / 1.95);
+        let best = -1;
+        for (let x = edge - 1.05 * R * IS - 3.95 * R; x > w * 0.2; x -= 6) {
+          const dx = Math.min((edge - 1.05 * R * IS - x) / 3.95, 2.8 * R);
+          if (dx < R) continue;
+          if (hits(x - 1.6 * R, cy - 1.3 * R, x + 1.6 * R, cy + 1.3 * R)) continue;
+          let ok = true;
+          for (const n of NODES) {
+            const nx = x + n.ox * dx, ny = cy + n.oy * dy, s2 = n.size * R * IS * 1.3;
+            const lw = n.label.length * fs * 0.32;
+            if (hits(nx - Math.max(s2, lw), ny - s2, nx + Math.max(s2, lw), ny + s2 + fs + 16)) ok = false;
+            // The link to the core must not cross the copy either.
+            for (let k = 1; k < 8 && ok; k++) {
+              const lx = x + (nx - x) * (k / 8), ly = cy + (ny - cy) * (k / 8);
+              if (hits(lx - 3, ly - 3, lx + 3, ly + 3)) ok = false;
+            }
+            if (!ok) break;
+          }
+          if (ok && dx > best) {
+            best = dx;
+            cx = x;
+          }
+        }
+        if (best > 0) {
+          DX = best;
+          DY = Math.max(R, dy);
+        } else {
+          // Very tight layouts: the compact arrangement beside the copy.
+          const textRight = Math.max(w * 0.5, ...textRects.map((q) => q.r));
+          const avail = w - textRight - 22;
+          const kx = clamp((avail / R - 1.96) / 6.45, 0.8, 1.2);
+          R = Math.min(R, avail / (right(kx) + left(kx)));
+          cx = textRight + 10 + left(kx) * R;
+          DX = R * kx;
+          DY = R;
+        }
       }
       fs = Math.round(clamp(R * 0.155, 11, 15));
       buildSprites();
@@ -811,7 +861,8 @@ export function EcosystemField({ className = "" }: { className?: string }) {
       const flash = t >= BURST_AT ? Math.max(0, 1 - (t - BURST_AT) / 0.35) : 0;
       const after = t >= BURST_AT ? 1 - ease((t - SETTLE_AT) / 0.5) : 0; // aftermath, then settle
       const allIn = t >= CONVERGE_AT ? Math.min(ease(conv * 1.2), 1 - ease((t - SETTLE_AT) / 0.5)) : 0;
-      const zoom = reduced ? 1 : 1 + 0.07 * ease((t - 7.2) / 1.6) - 0.07 * ease((t - SETTLE_AT) / 0.55);
+      const zk = small ? 0.07 : 0.03; // gentle on desktop, where the layout fills the hero
+      const zoom = reduced ? 1 : 1 + zk * ease((t - 7.2) / 1.6) - zk * ease((t - SETTLE_AT) / 0.55);
 
       c.save();
       const ox = pointer.x * 8, oy = pointer.y * 6;
@@ -820,7 +871,7 @@ export function EcosystemField({ className = "" }: { className?: string }) {
       c.scale(zoom, zoom);
       c.translate(-CX, -CY);
 
-      const pos = NODES.map((n) => ({ x: CX + n.ox * R * kx, y: CY + n.oy * R, s: n.size * R }));
+      const pos = NODES.map((n) => ({ x: CX + n.ox * DX, y: CY + n.oy * DY, s: n.size * R * IS }));
       const acts = NODES.map((n) => (reduced ? (n.kind === "ai" ? 1 : 0) : activation(t, n.start)));
 
       // Links from the core to each discipline (with a soft glow under each line).
@@ -1099,7 +1150,8 @@ export function EcosystemField({ className = "" }: { className?: string }) {
         drawIcon(n.kind, p.x, p.y, s, lit, T);
 
         if (showText) {
-          const ly = p.y + s * (n.kind === "academy" ? 1.0 : 1.22) + 10;
+          // Below the icon, and below its lit disc while active.
+          const ly = p.y + s * ((n.kind === "academy" ? 1.0 : 1.22) + a * 0.3) + 10;
           c.font = `500 ${fs}px ${font}`;
           c.textAlign = "center";
           c.textBaseline = "top";
@@ -1144,7 +1196,11 @@ export function EcosystemField({ className = "" }: { className?: string }) {
             box(CX - R * 1.2, CY - R * 1.2, CX + R * 1.2, CY + R * 1.2);
             o = before + (o - before) * 4;
             // Off-canvas, under the header, or over the hero copy counts heavily.
-            const outside = Math.max(0, 10 - x) + Math.max(0, x + boxW - (w - 10)) + Math.max(0, 70 - y) + Math.max(0, y + boxH - (h - 10)) + Math.max(0, textLimit - x);
+            const outside = Math.max(0, 10 - x) + Math.max(0, x + boxW - (w - 10)) + Math.max(0, 70 - y) + Math.max(0, y + boxH - (h - 10));
+            // Never over the copy.
+            const pre = o;
+            for (const q of textRects) box(q.l - 12, q.t - 8, q.r + 12, q.b + 8);
+            o = pre + (o - pre) * 30;
             return o + outside * 400;
           };
           let pick = cands[0], best = Infinity;

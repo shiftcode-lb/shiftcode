@@ -16,12 +16,10 @@ export function HeroBackdrop() {
     <div aria-hidden className="hero-exit-media absolute inset-x-0 top-0 -z-10 h-[100svh] overflow-hidden bg-navy md:inset-y-0 md:h-auto">
       {/* Clean dark field with a soft green glow behind the core (the ecosystem draws everything else). */}
       <div className="hero-field absolute inset-0" />
-      {/* md+: the live canvas covers only the right 53%, and the blur only the left 47%,
-          so the animation never forces the blur to be recomputed. */}
-      {/* The left edge is feathered so nothing is ever cut hard against the text column. */}
-      <EcosystemField className="absolute inset-y-0 left-0 h-full w-full md:left-[47%] md:w-[53%] md:[-webkit-mask-image:linear-gradient(90deg,transparent,#000_48px)] md:[mask-image:linear-gradient(90deg,transparent,#000_48px)]" />
+      {/* The canvas spans the whole hero; the ecosystem lays itself out around the copy. */}
+      <EcosystemField className="absolute inset-0 h-full w-full" />
       <div className="hero-scrim absolute inset-0" />
-      <div className="hero-blur absolute inset-y-0 left-0 w-full md:w-[47%]" />
+      <div className="hero-blur absolute inset-0 md:hidden" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-navy" />
     </div>
   );
